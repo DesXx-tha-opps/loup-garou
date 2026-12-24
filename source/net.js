@@ -1,5 +1,5 @@
 /* ---------- Réseau : petit client MQTT, plusieurs relais en parallèle, messages chiffrés ---------- */
-const BROKERS=window.LG_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=window.LG_BROKERS||['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const enc=new TextEncoder(),dec=new TextDecoder();
 const rnd=(n,al='abcdefghjkmnpqrstuvwxyz23456789')=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>al[b%al.length]).join('');
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
