@@ -1,5 +1,5 @@
 /* ---------- Mémoire locale et son ---------- */
-const KEY='lgsite.';const store=(k,v)=>{try{v===null?localStorage.removeItem(KEY+k):localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}},recall=k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}};
+const KEY='lgsite.'+(new URLSearchParams(location.search).get('j')||'').replace(/\W/g,'');/* ?j=2 : simule un autre téléphone dans le même navigateur */ const store=(k,v)=>{try{v===null?localStorage.removeItem(KEY+k):localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}},recall=k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}};
 let ME=recall('me')||{pid:rnd(16),name:''};store('me',ME);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let ac,ambG,cur;const buf={};
