@@ -1,7 +1,7 @@
 /* ---------- Moteur : tourne uniquement sur le téléphone du meneur ---------- */
 const PICK=Object.keys(R).filter(r=>r!=='villageois');
 const preset=n=>{const c={loup:n<=6?1:n<=11?2:n<=15?3:4};[['voyante',4],['sorciere',5],['chasseur',6],['cupidon',7],['petitefille',9],['salvateur',11],['ancien',13]].forEach(([r,m])=>{if(n>=m)c[r]=1});return c};
-let C={comp:preset(4),custom:false,captain:true,reveal:true,mins:3,voice:true,amb:true};
+let C={comp:preset(4),custom:false,captain:true,show:false,mins:3,voice:true,amb:true};
 let S=null,tok=0,paused=false,hostNet=null,sent={},beat;
 const H={
  need:()=>S.P.length+(C.comp.voleur?2:0),
@@ -46,9 +46,9 @@ const H={
 
  /* ce que chaque joueur a le droit de voir */
  view(i){
-  const p=S.P[i],st=S.step,all=st==='end'||(p.alive===false&&!S.pending?.includes(i)&&st!=='hunter');
+  const p=S.P[i],st=S.step,all=st==='end';
   const v={code:S.code,step:st==='call'||st==='act'?'night':st,k:S.k,night:S.night,me:i,ack:p.ack||0,comp:st==='lobby'?null:S.comp,
-   pl:S.P.map((q,j)=>({n:q.name,a:q.alive!==false,r:all||j===i||(C.reveal&&q.alive===false)?q.role:undefined,c:S.captain===j&&q.alive?1:undefined}))};
+   pl:S.P.map((q,j)=>({n:q.name,a:q.alive!==false,r:all||j===i||(C.show&&q.alive===false)?q.role:undefined,c:S.captain===j&&q.alive?1:undefined}))};
   if(st==='lobby')return v;
   if(S.lovers?.includes(i)&&S.told)v.love=S.lovers.find(x=>x!==i);
   if(st==='deal'||st==='lov'){v.done=!!S.done[i];v.left=S.P.filter((q,j)=>!S.done[j]).map(q=>q.name)}
@@ -63,7 +63,7 @@ const H={
     if(r==='loup')v.pack=H.who('loup').map(j=>({i:j,x:S.done[j]?.x??null,ok:!!S.done[j]?.ok}));
     if(r==='sorciere'){v.victim=S.victim;v.life=S.life;v.death=S.death}}
   }else v.msg='';
-  if(st==='report'){v.kind=S.kind;v.rep=S.report.map(x=>({i:x.i,w:x.why==='loup'||x.why==='poison'?'nuit':x.why}));v.res=S.kind==='vote'?S.res:null;v.lostNow=S.lostNow}
+  if(st==='report'){v.show=C.show;v.kind=S.kind;v.rep=S.report.map(x=>({i:x.i,w:x.why==='loup'||x.why==='poison'?'nuit':x.why}));v.res=S.kind==='vote'?S.res:null;v.lostNow=S.lostNow}
   if(st==='hunter'){v.who=S.pending[0];v.turn=v.who===i?'chasseur':null}
   if(st==='heir'){v.who=S.captain;v.turn=v.who===i?'heritier':null}
   if(st==='tie'){v.cands=S.cands;v.turn=S.captain===i?'egalite':null;v.res=S.res}
@@ -91,7 +91,7 @@ const H={
  },
  async call(){
   const t=++tok;let r=S.queue[S.qi];
-  while(r&&r!=='amoureux'&&r!=='loup'&&(S.lost||(C.reveal&&!S.comp.voleur&&!H.who(r).length)))r=S.queue[++S.qi];
+  while(r&&r!=='amoureux'&&r!=='loup'&&(S.lost||(C.show&&!S.comp.voleur&&!H.who(r).length)))r=S.queue[++S.qi];
   if(!r)return H.dawn();
   if(r==='amoureux'){H.step('lov');H.push();say('tour');return}
   S.closing=false;H.step('call');S.msg=R[r].s+(r==='loup'?' se réveillent':' se réveille');H.push();
