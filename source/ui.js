@@ -26,18 +26,19 @@ let lock;async function awake(){try{if((!lock||lock.released)&&document.visibili
 /* ---------- Joueur : reçoit sa vue, envoie ses choix ---------- */
 let net=null,room=null,W=null,boot=0,ver=0,lastB=0,out=null,refused=null,hbT,secAt=0;
 const isHost=()=>!!S;
+let entry=0;/* change à chaque entrée volontaire : un joueur retiré peut revenir */
 function join(code){
- room=code;W=null;boot=ver=0;refused=null;out=null;net?.close();store('room',code);lastB=Date.now();
+ entry=Date.now();room=code;W=null;boot=ver=0;refused=null;out=null;net?.close();store('room',code);lastB=Date.now();
  net=Net(code,['all','p/'+ME.pid],(t,m)=>{
   if(t===null)return hb();lastB=Date.now();UI.link();
   if(m.t==='b'){if(boot&&m.boot!==boot)hb()}
-  else if(m.t==='no'){refused=m.why;W=null;UI.draw()}
+  else if(m.t==='no'){refused=m.why;W=null;if(m.why==='kick')store('room',null);UI.draw()}
   else if(m.t==='v'&&(m.boot>boot||(m.boot===boot&&m.ver>ver))){boot=m.boot;ver=m.ver;refused=null;if(out&&m.v.ack>=out.n)out=null;UI.set(m.v)}
   else if(m.t==='v'&&m.ver===ver&&out&&m.v.ack>=out.n){out=null;UI.draw()}
  });
  clearInterval(hbT);hbT=setInterval(()=>{hb();UI.link()},3000);
 }
-const hb=()=>{if(net&&refused!=='kick')net.send('h',{t:'hb',pid:ME.pid,name:ME.name,boot,ver})};
+const hb=()=>{if(net&&refused!=='kick')net.send('h',{t:'hb',pid:ME.pid,name:ME.name,boot,ver,j:entry})};
 function send(x,extra={}){
  const m={k:W.k,x,...extra};
  if(isHost()){H.act(0,m);H.push();return}
@@ -112,7 +113,7 @@ const home={
  start:()=>`${hero}<header><h1>Loup-garou, chacun son téléphone</h1><p class="soft">Un téléphone mène la partie à voix haute, et chacun joue sur le sien.</p></header><section>${nameField}<p class="err">${homeErr}</p></section><div class="end">${btn('create','Créer une partie')}<p class="soft" style="text-align:center">ou rejoins avec un code</p><div class="seg"><input type="text" id="code" aria-label="Code de la partie" placeholder="Code" maxlength="6" autocapitalize="characters" autocomplete="off">${btn('joincode','Rejoindre',{c:''})}</div></div>`,
  join:()=>`${hero}<header><h1>Rejoins la partie</h1><p class="soft">Code ${esc(room.toUpperCase())}</p></header><section>${nameField}<p class="err">${homeErr}</p></section><div class="end">${btn('enter','Entrer')}${btn('home','Créer ma propre partie',{c:'ghost'})}</div>`,
  wait:()=>`${mid('Connexion…',`<p>On cherche la partie ${esc(room.toUpperCase())}. Vérifie que le téléphone de l’hôte est allumé, sur la page du jeu.</p>`)}<div class="end">${btn('home','Annuler',{c:'ghost'})}</div>`,
- no:()=>`${mid({kick:'Tu as été retiré',plein:'La partie est pleine',encours:'La partie est déjà lancée'}[refused]||'Impossible d’entrer',refused==='encours'?'<p>Tu entreras automatiquement à la prochaine. Si tu jouais déjà et que tu as changé de navigateur, reviens avec exactement le même prénom : tu récupères ta place après quelques secondes.</p>':'')}<div class="end">${btn('home','Retour',{c:'ghost'})}</div>`,
+ no:()=>`${mid({kick:'L’hôte t’a retiré',plein:'La partie est pleine',encours:'La partie est déjà lancée'}[refused]||'Impossible d’entrer',refused==='encours'?'<p>Tu entreras automatiquement à la prochaine. Si tu jouais déjà et que tu as changé de navigateur, reviens avec exactement le même prénom : tu récupères ta place après quelques secondes.</p>':'')}<div class="end">${refused==='kick'?btn('back','Revenir dans la partie'):''}${btn('home','Retour',{c:'ghost'})}</div>`,
  paused:()=>`${mid('Partie en cours',`<p>${['call','act'].includes(S.step)?'C’est la nuit : tout le monde ferme les yeux. Le rôle en cours sera rappelé.':'Reprends là où vous en étiez, les autres sont toujours dans la partie.'}</p>`)}<div class="end">${btn('h:resume','Reprendre')}${btn('home','Quitter cette partie',{c:'ghost'})}</div>`
 };
 let stage='start';
@@ -140,6 +141,7 @@ const getName=()=>{const n=(document.getElementById('nom')?.value||'').trim();if
 const A={
  create(){if(!getName())return;audio();net?.close();net=null;clearInterval(hbT);room=null;store('room',null);H.create(ME.name)},
  joincode(){const c=document.getElementById('code').value.trim().toLowerCase();const ok=getName();if(c.length!==6){homeErr='Le code fait 6 caractères.';return}if(ok)A.go(c)},
+ back(){A.go(room)},
  enter(){if(getName())A.go(room)},
  go(c){location.hash=c;stage='wait';join(c)},
  home(){tok++;hush();paused=false;if(S){hostNet?.close();clearInterval(beat);S=null;store('host',null)}net?.close();net=null;clearInterval(hbT);room=null;W=null;refused=null;out=null;store('room',null);history.replaceState(null,'',location.pathname);stage='start';ambient(false);if(dlg.open)dlg.close()},

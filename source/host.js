@@ -24,7 +24,7 @@ const H={
   let i=S.P.findIndex(p=>p.pid===m.pid);
   if(m.t==='hb'){
    const name=String(m.name||'').trim().slice(0,16)||'Joueur';
-   if(i<0&&S.kicked?.includes(m.pid))return hostNet.send('p/'+m.pid,{t:'no',why:'kick'});
+   if(i<0&&S.out&&m.pid in S.out&&S.out[m.pid]===(m.j||0))return hostNet.send('p/'+m.pid,{t:'no',why:'kick'});
    if(i<0){
     const j=S.P.findIndex((p,x)=>x&&p.name.toLowerCase()===name.toLowerCase()&&Date.now()-(p.seen||0)>12000);
     if(j>0){S.P[j].pid=m.pid;S.P[j].ack=0;i=j}
@@ -32,7 +32,7 @@ const H={
     else return hostNet.send('p/'+m.pid,{t:'no',why:S.step==='lobby'?'plein':'encours'});
     S.P[i].seen=Date.now();H.push();
    }
-   S.P[i].seen=Date.now();
+   S.P[i].seen=Date.now();S.P[i].j=m.j||0;
    if(m.boot!==S.boot||m.ver!==sent[m.pid]?.ver)H.send(i,true);
   }else if(m.t==='a'&&i>0){S.P[i].seen=Date.now();if(m.n>(S.P[i].ack||0)){S.P[i].ack=m.n;H.act(i,m);H.push()}else H.send(i,true)}
  },
@@ -183,7 +183,7 @@ const H={
 const HC={
  role(v){const[r,d]=v.split(':');C.comp[r]=Math.max(r==='loup'?1:0,Math.min(r==='loup'?6:1,(C.comp[r]||0)+ +d));C.custom=true},
  reset(){C.custom=false;H.fit()},opt(v){C[v]=!C[v];if(v==='voice')hush()},mins(v){C.mins=Math.min(15,Math.max(1,C.mins+ +v))},
- test(){say('nuit')},kick(v){(S.kicked=S.kicked||[]).push(S.P[+v].pid);hostNet.send('p/'+S.P[+v].pid,{t:'no',why:'kick'});S.P.splice(+v,1);H.fit()},
+ test(){say('nuit')},kick(v){(S.out=S.out||{})[S.P[+v].pid]=S.P[+v].j||0;hostNet.send('p/'+S.P[+v].pid,{t:'no',why:'kick'});S.P.splice(+v,1);H.fit()},
  start(){H.start()},night(){H.night()},next(){hush();H.next()},
  clock(){if(S.until){S.left=H.left();S.until=null}else{if(S.left<=0)S.left=60;S.until=Date.now()+S.left*1000;if(!S.spoke){S.spoke=1;say('debat')}}},
  more(){if(S.until)S.until+=30000;else S.left+=30},
