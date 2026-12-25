@@ -165,7 +165,7 @@ const H={
   else if(r==='cupidon'){if(!Array.isArray(x)||x.length!==2||x[0]===x[1]||!x.every(ok))return;S.lovers=x;H.log('Amoureux : '+x.map(j=>S.P[j].name).join(' et '))}
   else if(r==='voyante'){if(S.seen==null){if(!ok(x)||x===i)return;S.seen=x;H.log(`La Voyante sonde ${S.P[x].name} (${R[S.P[x].role].n})`);return}}
   else if(r==='salvateur'){if(!ok(x)||x===S.lastP)return;S.prot=S.lastP=x;H.log('Le Salvateur protège '+S.P[x].name)}
-  else if(r==='loup'){if(!(x===-1||(ok(x)&&!H.wolf(x))))return;S.done[i]={x,ok:!!m.ok};const w=H.who('loup');if(!w.every(j=>S.done[j]?.ok&&S.done[j].x===x))return;S.victim=x===-1||x===S.prot?null:x}
+  else if(r==='loup'){if(!(x===-1||ok(x)))return;S.done[i]={x,ok:!!m.ok};const w=H.who('loup');if(!w.every(j=>S.done[j]?.ok&&S.done[j].x===x))return;S.victim=x===-1||x===S.prot?null:x}
   else if(r==='sorciere'){if(m.heal&&S.life&&S.victim!=null){S.heal=true;S.life=false}if(S.death&&ok(x)&&x!==i&&x!==S.victim){S.poison=x;S.death=false}}
   H.closeRole();
  },
